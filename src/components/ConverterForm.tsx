@@ -138,12 +138,15 @@ export default function ConverterForm({
     const a = document.createElement("a");
     a.href = objectUrl;
     a.download = "route.gpx";
+    // AdSense vignette ads hijack link clicks; keep them off this download link.
+    a.setAttribute("data-google-vignette", "false");
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     trackEvent("gpx_download");
-    // Delay revocation so Firefox has time to start the download before the blob URL dies.
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    // iOS Safari only reads the blob after the user confirms its download prompt,
+    // so keep the URL alive well past that (FileSaver.js uses 40s for the same reason).
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
   }
 
   function handleReset() {
